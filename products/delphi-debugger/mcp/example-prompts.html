@@ -57,7 +57,7 @@
         <h1>Example prompts</h1>
 
         <p>
-          Eleven things you can type to an agent that has the server
+          Fourteen things you can type to an agent that has the server
           <a href="installing-and-registering.html">registered</a>, with the tools each one triggers.
           The first four build in complexity; the rest are there for when you need them.
         </p>
@@ -204,17 +204,69 @@
           <p>
             <code>set_exception_filters(filters=["unhandled"])</code> — turns off the first-chance
             <code>delphi</code>, <code>av</code> and <code>all</code> breaks and leaves only the
-            second-chance stop. Over MCP the categories are as fine as it gets: the per-exception
-            rule engine, with its project and machine-wide rule files, belongs to the VS Code
-            debugger and is not loaded by an MCP session; see
+            second-chance stop. For anything finer &mdash; one class, one unit, log instead of stop
+            &mdash; the agent passes rules with <code>set_exception_rules</code>; the rule files of
+            the VS Code debugger are not loaded by an MCP session on its own. See
             <a href="../vscode-tutorial/04-exception-handling.html#rules">Exception handling</a>.
+          </p>
+        </section>
+
+        <section id="measuring">
+          <h2>Measuring instead of stopping</h2>
+
+          <h3>11. Where does the time go?</h3>
+          <blockquote class="doc-note">
+            &ldquo;The import in <code>Importer.dproj</code> takes a minute on a big file. Find out
+            where the time goes before changing anything.&rdquo;
+          </blockquote>
+          <p>
+            <code>describe_project</code> &rarr; <code>build_project</code> &rarr;
+            <code>profile_run</code> with <code>mode: "sampling"</code> &rarr;
+            <code>profile_hotspots</code> &rarr; <code>profile_callers</code> or
+            <code>profile_tree</code> &rarr; <code>profile_annotate_source</code>.
+          </p>
+          <p>
+            Sampling costs the program nothing and needs no change to it. The <code>_cpu</code>
+            columns tell working from waiting, which is the first thing to know: a program that
+            waits on a database is not fixed in Pascal.
+          </p>
+
+          <h3>12. Which code do the tests not reach?</h3>
+          <blockquote class="doc-note">
+            &ldquo;Run the DUnitX project and tell me which routines of <code>Pricing.pas</code> no
+            test executes.&rdquo;
+          </blockquote>
+          <p>
+            <code>profile_run</code> with <code>mode: "coverage"</code> on the test program &rarr;
+            <code>coverage_summary</code> &rarr; <code>coverage_uncovered</code> with
+            <code>unit: "Pricing"</code>.
+          </p>
+          <p>
+            With <code>coverage_reference</code> on the project under test, code that no test
+            program even links counts as not run, instead of silently leaving the total. It is line
+            coverage: a covered line ran, which does not say a test checked its result.
+          </p>
+
+          <h3>13. Watch every exception without stopping</h3>
+          <blockquote class="doc-note">
+            &ldquo;Attach to the running application and record every exception it raises while I
+            reproduce the problem. Do not stop it.&rdquo;
+          </blockquote>
+          <p>
+            <code>attach_to_process</code> &rarr; <code>set_exception_rules</code> with
+            <code>[{"classIs": "Exception", "action": "logStack"}]</code> &rarr;
+            <code>continue_and_wait</code> &rarr; <code>get_exception_log</code>.
+          </p>
+          <p>
+            The exceptions a program swallows are often the story of the bug. This reads them, with
+            the stack of each raise, while the application keeps answering.
           </p>
         </section>
 
         <section id="hygiene">
           <h2>Finishing cleanly</h2>
 
-          <h3>11. Detach, do not kill</h3>
+          <h3>14. Detach, do not kill</h3>
           <blockquote class="doc-note">
             &ldquo;When you&rsquo;re done inspecting, detach cleanly — don&rsquo;t kill the process, it&rsquo;s
             attached, not launched by you.&rdquo;

@@ -60,6 +60,15 @@
           debug engine the VS Code extension drives, exposed to an agent as semantic tools, so it
           can launch your program, stop it, and read the real state.
         </p>
+        <p>
+          The same server measures as well as it debugs: <strong>line coverage</strong>, a
+          <strong>sampling profiler</strong> and <strong>timing per routine or per line</strong> are
+          built on the same debug loop, and it works from a project&rsquo;s <code>.dproj</code>
+          alone &mdash; it reads what the project builds, compiles it with the right Delphi and
+          launches it. For Claude Code all of this comes as a plugin with the skills that say how
+          to use it:
+          <a href="../../delphi-debugger-for-claude/index.html">Delphi debugger and profiler for Claude Code</a>.
+        </p>
 
         <section id="why">
           <h2>Why an agent wants this</h2>
@@ -108,8 +117,8 @@ flowchart LR
           <ol>
             <li>
               <code>launch_project</code>, <code>launch_from_config</code> or
-              <code>launch_debuggee</code>. The first asks delphi-devkit for the project&rsquo;s debug
-              target, the second reads the same <code>launch.json</code> the VS Code debugger uses,
+              <code>launch_debuggee</code>. The first reads the project&rsquo;s <code>.dproj</code> (or
+              asks delphi-devkit for the project&rsquo;s debug target), the second reads the same <code>launch.json</code> the VS Code debugger uses,
               so either way the agent starts with the project&rsquo;s real symbol and source paths
               instead of a hand-built approximation. The first two always stop at entry;
               <code>launch_debuggee</code> does with <code>stopAtEntry: true</code>.
@@ -182,11 +191,15 @@ flowchart LR
               server in front of your agent, and taking it out again.
             </li>
             <li>
+              <a href="../../delphi-debugger-for-claude/index.html">The Claude Code plugin</a> — the
+              two-command install for those who want it in Claude Code alone.
+            </li>
+            <li>
               <a href="tool-reference.html">Tool reference</a> — every tool, by group, with what each
               one refuses to do.
             </li>
             <li>
-              <a href="example-prompts.html">Example prompts</a> — eleven things you can actually type,
+              <a href="example-prompts.html">Example prompts</a> — fourteen things you can actually type,
               and the tools each one triggers.
             </li>
           </ul>

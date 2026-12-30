@@ -191,9 +191,10 @@
           <p>
             Thirteen commands. Twelve are in the <strong>Delphi Debugger</strong> category — so in the
             Command Palette (<code>Ctrl+Shift+P</code>) they read
-            <code>Delphi Debugger: Edit Exception Rules…</code> and so on; the MCP registration
+            <code>Delphi Debugger: Edit Exception Rules…</code> and so on; the Claude Code
             command is in the <strong>Delphi</strong> category and reads
-            <code>Delphi: Register MCP Server with Claude Code</code>. Four of them are
+            <code>Delphi: Install or Update the Claude Code Plugin</code> (up to 0.10:
+            <em>Register MCP Server with Claude Code</em>). Four of them are
             deliberately <em>not</em> in the palette, because they only make sense on the thing you
             clicked; those are marked below.
           </p>
@@ -216,7 +217,7 @@
                 <tr><td data-label="Command">Forget Evaluation Decision (Delphi)</td><td data-label="Where it lives">Right-click a row in Variables <em>or</em> Watch — undoes a previous allow or deny</td><td data-label="In palette"><strong>no</strong></td></tr>
                 <tr><td data-label="Command">Copy Path</td><td data-label="Where it lives"><strong>Hover icon</strong> on a module row in the Delphi Modules view</td><td data-label="In palette"><strong>no</strong></td></tr>
                 <tr><td data-label="Command">Pick a Process to Attach To</td><td data-label="Where it lives">Only as <code>${command:delphi-win64.pickProcess}</code> in an attach configuration</td><td data-label="In palette"><strong>no</strong></td></tr>
-                <tr><td data-label="Command">Register MCP Server with Claude Code</td><td data-label="Where it lives">Command Palette. Registers the extension&rsquo;s stable copy of the MCP server with the <code>claude</code> CLI at user scope, by hand. Since 0.7.3 the extension also does this by itself once per install — <a href="../mcp/installing-and-registering.html#marketplace">Installing and registering</a></td><td data-label="In palette">yes</td></tr>
+                <tr><td data-label="Command">Install or Update the Claude Code Plugin</td><td data-label="Where it lives">Command Palette. Installs the Claude Code plugin (the MCP server with its skills) through the <code>claude</code> CLI, or updates it, by hand. The extension also does this by itself once per install or update — <a href="../mcp/installing-and-registering.html#marketplace">Installing and registering</a></td><td data-label="In palette">yes</td></tr>
               </tbody>
             </table>
           </div>

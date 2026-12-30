@@ -57,11 +57,45 @@
         <h1>Installing and registering the MCP server</h1>
 
         <p>
-          The MCP server is <code>DelphiDebuggerMcp.exe</code>. Registering it means telling your
-          agent where that executable is; the agent starts it and talks to it over stdio.
-          Registration is per user, not per project. How much of it you do yourself depends on how
-          you installed the debugger.
+          The MCP server is <code>DelphiDebuggerMcp.exe</code>. An agent starts it and talks to it
+          over stdio. How it reaches your agent depends on the agent, and since 0.11.0 there is
+          one way per agent: <strong>Claude Code gets it as a plugin</strong>, agents hosted by
+          VS Code get it from the extension, and anything else is pointed at the executable by
+          hand.
         </p>
+
+        <section id="plugin">
+          <h2>Claude Code: the plugin</h2>
+          <p>
+            The plugin <code>delphi-debugger-profiler</code> is the server together with three
+            skills that tell Claude how to use it: debugging, performance and coverage. It needs
+            neither VS Code nor the extension. In Claude Code:
+          </p>
+          <pre><code>/plugin marketplace add csm101/claude-plugins
+/plugin install delphi-debugger-profiler@mca-software</code></pre>
+          <p>
+            That is the whole installation;
+            <a href="../../delphi-debugger-for-claude/index.html">Delphi debugger and profiler for Claude Code</a>
+            has the page of its own, with what to ask, how it updates and how to allow its tools in
+            a project.
+          </p>
+          <div class="doc-note">
+            <strong>With the VS Code extension or <code>Setup.exe</code> you do not run those
+            commands.</strong> Both install this same plugin for you when the
+            <code>claude</code> CLI is on the machine, and the extension keeps it up to date. The
+            sections below say what each one does.
+          </div>
+          <p>
+            The tools of a plugin carry its name:
+            <code>mcp__plugin_delphi-debugger-profiler_delphi-debugger__launch_project</code> and so
+            on. Up to 0.10 the extension and the installer registered the server with
+            <code>claude mcp add</code> instead, and the tools were
+            <code>mcp__delphi-debugger__&hellip;</code>: a permission rule written for those names
+            does not cover the plugin&rsquo;s. Add
+            <code>mcp__plugin_delphi-debugger-profiler_delphi-debugger__*</code> to the rules of the
+            projects that allowed the old ones.
+          </p>
+        </section>
 
         <section id="marketplace">
           <h2>With the Marketplace extension</h2>
@@ -75,100 +109,94 @@
               <code>mcp.json</code> to edit, and it updates with the extension.
             </li>
             <li>
-              <strong>Agents outside VS Code</strong> need a path that does not change with every
-              extension update, so the extension keeps a copy at a stable location,
+              <strong>Claude Code</strong> gets the plugin, installed and updated by the extension.
+            </li>
+            <li>
+              <strong>Agents you configure by hand</strong> need a path that does not change with
+              every extension update, so the extension keeps a copy at a stable location,
               <code>%LOCALAPPDATA%\DelphiWin64Debugger\DelphiDebuggerMcp.exe</code>, and refreshes it
               whenever the bundled exe is newer.
             </li>
           </ul>
 
-          <h3>Claude Code is registered for you</h3>
+          <h3>The plugin is installed and updated for you</h3>
           <p>
-            Since 0.7.3, the first time VS Code starts after the extension is installed or
-            reinstalled, the extension registers the stable copy with Claude Code without asking,
-            at user scope, and shows one notification — provided the <code>claude</code> CLI is on
-            <code>PATH</code> and nothing is registered as <code>delphi-debugger</code> yet:
-          </p>
-          <pre><code>claude mcp add delphi-debugger -s user -- "%LOCALAPPDATA%\DelphiWin64Debugger\DelphiDebuggerMcp.exe"</code></pre>
-          <p>
-            A <code>delphi-debugger</code> registration that points at another executable, such as a
-            development build, is never touched. The check runs once per install, so a registration
-            you remove by hand stays removed until the next install. Restart Claude Code to pick the
-            server up.
+            The first time VS Code starts after the extension is installed, updated or reinstalled,
+            and provided the <code>claude</code> CLI is on <code>PATH</code>, the extension installs
+            the plugin without asking &mdash; or, when it is already there, updates it &mdash; and
+            shows one notification when something changed. So the plugin follows the extension:
+            a new version of one brings the new version of the other. It runs once per install, so a
+            plugin you remove by hand stays removed until the next install; and when it cannot be
+            done (no network, no <code>git</code>) nothing is changed and it is tried again at the
+            next start. Restart Claude Code to pick the plugin up.
           </p>
           <p>
-            <strong>Updates</strong> need nothing. Since 0.7.3 the extension activates at VS Code
-            startup and refreshes the stable copy then (0.7.2 waited for the first Delphi debug
-            session); the registration keeps working because the path does not change. A Claude
-            Code session that is already running keeps the old server until it is restarted.
+            <strong>Coming from 0.10 or earlier.</strong> Those versions registered the stable copy
+            with <code>claude mcp add delphi-debugger</code>. Once the plugin is in place the
+            extension removes that registration, because beside the plugin it would list every tool
+            twice; it is never removed before. A <code>delphi-debugger</code> registration that
+            points at another executable, such as a development build, is yours: it is kept, and
+            the notification says so.
           </p>
           <p>
-            <strong>Uninstalling</strong> the extension removes the Claude Code registration and the
-            stable copy (since 0.7.3), through the extension&rsquo;s uninstall hook. VS Code runs that
-            hook only when it deletes the extension from disk, at a restart after the uninstall —
-            after a command-line uninstall, the second start — and it removes nothing while another
-            VS Code-family editor still has the extension. Registrations pointing elsewhere are kept.
+            <strong>Uninstalling</strong> the extension removes the stable copy and a leftover
+            registration on it, through the extension&rsquo;s uninstall hook. VS Code runs that hook
+            only when it deletes the extension from disk, at a restart after the uninstall &mdash;
+            after a command-line uninstall, the second start &mdash; and it removes nothing while
+            another VS Code-family editor still has the extension. The plugin stays, since it works
+            without the extension; <code>claude plugin uninstall
+            delphi-debugger-profiler@mca-software</code> removes it.
           </p>
 
-          <h3>Registering by hand</h3>
+          <h3>Doing it by hand</h3>
           <p>
-            The command <strong>Delphi: Register MCP Server with Claude Code</strong>, in the
-            Command Palette (<code>Ctrl+Shift+P</code>), runs the same <code>claude mcp add</code> on
-            the stable copy, replacing whatever <code>delphi-debugger</code> pointed at, after
-            removing a registration under the legacy name <code>delphi-win64-debugger</code>. It is
-            the way on 0.7.2, and the way to restore a registration you removed. It needs the
-            <code>claude</code> CLI on <code>PATH</code>; without it, the command registers nothing
-            and shows the line to run by hand instead. Restart Claude Code afterwards.
+            The command <strong>Delphi: Install or Update the Claude Code Plugin</strong>, in the
+            Command Palette (<code>Ctrl+Shift+P</code>), does the same on request and says what
+            happened. It is the way to get back a plugin you removed. Without the
+            <code>claude</code> CLI on <code>PATH</code> it installs nothing and shows the two
+            commands to run instead. (Up to 0.10 the command was called <em>Register MCP Server
+            with Claude Code</em>.)
           </p>
         </section>
 
         <section id="installer">
           <h2>With the setup zip</h2>
           <p>
-            <code>Setup.exe</code> offers to register the MCP server at the end of an install. Say
-            yes and there is nothing else to do: it copies the server to the same stable folder,
-            <code>%LOCALAPPDATA%\DelphiWin64Debugger\</code>, and registers it with Claude Code
-            through <code>register-mcp.ps1</code>, described below. This is the route for a machine
-            without VS Code, for Claude Desktop and for offline installs —
+            <code>Setup.exe</code> offers to install the MCP server and its Claude Code plugin at the
+            end of an install. Say yes and there is nothing else to do: it copies the server to the
+            same stable folder, <code>%LOCALAPPDATA%\DelphiWin64Debugger\</code>, and installs the
+            plugin through <code>register-mcp.ps1 -Plugin</code>, which also removes the
+            registration an earlier <code>Setup.exe</code> made. This is the route for Claude
+            Desktop and for offline installs of the extension &mdash;
             <a href="../getting-started/index.html">Getting started</a> covers the install itself.
+            The plugin itself comes from GitHub, so that step needs a network connection and
+            <code>git</code>; without them the installer says so and leaves what was there.
           </p>
           <ul>
             <li>
-              Since 0.7.3 it no longer writes VS Code&rsquo;s user <code>mcp.json</code>: the
-              extension registers the server with VS Code itself, and an <code>mcp.json</code> entry
-              beside it listed the server twice.
+              It does not write VS Code&rsquo;s user <code>mcp.json</code>: the extension registers
+              the server with VS Code itself, and an <code>mcp.json</code> entry beside it listed
+              the server twice.
             </li>
             <li>
-              When an editor keeps its own copy of the extension — one from the Marketplace, or a
-              newer one — <code>Setup.exe</code> skips the MCP step: that copy looks after the stable
-              folder and the Claude Code registration.
+              When an editor keeps its own copy of the extension &mdash; one from the Marketplace, or
+              a newer one &mdash; <code>Setup.exe</code> skips the MCP step: that copy looks after
+              the stable folder and the plugin.
             </li>
             <li>
-              <code>Setup.exe</code> 0.7.0 to 0.7.2 skipped this registration even when you said yes,
-              because it looked for the script in the wrong folder; it is fixed in 0.7.3. After one
-              of those versions, register by hand as below.
-            </li>
-            <li>
-              <code>Setup.exe --uninstall</code> (since 0.7.3) removes the extension from each
-              editor and then, unless an editor still has it, the Claude Code registration and the
-              stable folder.
+              <code>Setup.exe --uninstall</code> removes the extension from each editor and then,
+              unless an editor still has it, the plugin and the stable folder.
             </li>
           </ul>
         </section>
 
         <section id="script">
-          <h2>Registering it yourself</h2>
+          <h2>A development build, or another agent</h2>
           <p>
-            To register a copy the installer did not, run the same script the installer uses. In
-            the setup zip it sits next to <code>Setup.exe</code>; run it from the folder you
-            extracted the zip into:
-          </p>
-          <pre><code>powershell -ExecutionPolicy Bypass -File register-mcp.ps1 ^
-  "%LOCALAPPDATA%\DelphiWin64Debugger\DelphiDebuggerMcp.exe"</code></pre>
-          <p>
-            From a source checkout the script is <code>scripts\register-mcp.ps1</code>. Build the
-            server first; <code>-VsCode</code> also points VS Code at the build output (see
-            below):
+            Registering the executable by hand is for two cases: a server you built from source,
+            and an MCP client that is not Claude Code. From a source checkout the script is
+            <code>scripts\register-mcp.ps1</code>. Build the server first; <code>-VsCode</code> also
+            points VS Code at the build output (see below):
           </p>
           <pre><code>cmd /c scripts\build_mcp.bat
 
@@ -176,17 +204,18 @@ powershell -ExecutionPolicy Bypass -File scripts\register-mcp.ps1 ^
   MCPDebugger\Win64\Debug\DelphiDebuggerMcp.exe -VsCode</code></pre>
           <p>
             The script takes the path to <code>DelphiDebuggerMcp.exe</code> as its argument, resolves
-            it to an absolute path, and registers it under the name <code>delphi-debugger</code>; a
-            registration under the earlier name <code>delphi-win64-debugger</code> is removed. It is
-            idempotent — re-running it is safe and simply refreshes the registration.
+            it to an absolute path, and registers it with Claude Code under the name
+            <code>delphi-debugger</code>; a registration under the earlier name
+            <code>delphi-win64-debugger</code> is removed. It is idempotent. With the plugin
+            installed as well, the tools are listed twice, once per name: that is expected on a
+            machine that develops the debugger, and the extension leaves such a registration alone.
           </p>
           <p>To remove it:</p>
-          <pre><code>powershell -ExecutionPolicy Bypass -File register-mcp.ps1 -Unregister ^
-  "%LOCALAPPDATA%\DelphiWin64Debugger\DelphiDebuggerMcp.exe"</code></pre>
+          <pre><code>powershell -ExecutionPolicy Bypass -File scripts\register-mcp.ps1 -Unregister ^
+  MCPDebugger\Win64\Debug\DelphiDebuggerMcp.exe</code></pre>
           <p>
             With a path, <code>-Unregister</code> removes only the registrations that point at that
-            exe, so a development build registered under the same name is kept. Without a path it
-            removes the names whatever they point at.
+            exe. Without a path it removes the names whatever they point at.
           </p>
           <p>
             Restart Claude Code, or reload VS Code, for either change to take effect.
@@ -195,7 +224,10 @@ powershell -ExecutionPolicy Bypass -File scripts\register-mcp.ps1 ^
 
         <section id="what-it-does">
           <h2>What the script actually registers</h2>
-          <p>Two targets, handled differently because they configure MCP differently.</p>
+          <p>
+            Without <code>-Plugin</code>, two targets, handled differently because they configure
+            MCP differently.
+          </p>
 
           <h3>Claude Code</h3>
           <p>
@@ -251,7 +283,7 @@ powershell -ExecutionPolicy Bypass -File scripts\register-mcp.ps1 ^
             Restart the agent and ask it to list running processes — that maps to
             <code>list_debuggable_processes</code>, needs no debug session, and either answers or
             makes it obvious the server is not connected. From there,
-            <a href="example-prompts.html">Example prompts</a> has eleven things worth trying, and
+            <a href="example-prompts.html">Example prompts</a> has fourteen things worth trying, and
             <a href="tool-reference.html">Tool reference</a> lists everything the server exposes.
           </p>
         </section>

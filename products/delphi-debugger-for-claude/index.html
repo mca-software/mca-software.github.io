@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delphi Debugger and Profiler for Claude Code — MCP plugin</title>
+  <meta name="description" content="A Claude Code plugin that lets Claude debug, profile and measure the test coverage of Delphi Win32 and Win64 programs: an MCP server with 81 tools and the skills to use them. Two commands to install, no IDE and no VS Code needed.">
+  <link rel="icon" type="image/x-icon" href="../../assets/favicon.ico">
+  <link rel="stylesheet" href="../../css/fonts.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    .hero-product .card-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+    .hero-icon { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 12px; }
+    .hero-install { max-width: 640px; margin: 28px auto 0; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav>
+      <a href="../../index.html" class="nav-logo">
+        <img src="../../assets/logo-mca-software.png" alt="MCA Software">
+      </a>
+      <ul>
+        <li><a href="../../index.html#projects">Projects</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="https://github.com/csm101/delphi-debugger-profiler-for-claude" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="../../contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <div class="hero-product">
+      <img src="../../assets/delphi-debugger-icon.png" alt="" class="hero-icon">
+      <p class="eyebrow">Claude Code · Delphi · Win32 &amp; Win64 · Open source</p>
+      <h1>Delphi Debugger and Profiler for Claude Code</h1>
+      <p class="tagline">Claude runs your Delphi program and reads what it actually does: a debugger,
+      a profiler and line coverage, as one plugin.</p>
+      <div class="card-tags">
+        <span class="tag tag-free">Free &amp; open source</span>
+        <span class="tag">Claude Code plugin</span>
+        <span class="tag">MCP server · 81 tools</span>
+        <span class="tag">3 skills</span>
+      </div>
+      <div class="hero-install doc-body">
+        <pre><code>/plugin marketplace add csm101/claude-plugins
+/plugin install delphi-debugger-profiler@mca-software</code></pre>
+      </div>
+    </div>
+
+    <div class="doc-layout">
+
+      <aside class="doc-toc">
+        <span>On this page</span>
+        <a href="#what">What it is</a>
+        <a href="#install">Install</a>
+        <a href="#ask">What to ask</a>
+        <a href="#project">From a project to a session</a>
+        <a href="#update">Updating</a>
+        <a href="#permissions">Tool names and permissions</a>
+        <a href="#source">Source and manual</a>
+        <a href="#limits">Requirements and limits</a>
+      </aside>
+
+      <div class="doc-body">
+
+        <section id="what">
+          <h2>What it is</h2>
+          <p>
+            An agent reading Delphi source can tell you what the code <em>should</em> do. With this
+            plugin Claude Code can find out what the program <em>did</em>: build the project, start
+            it under a debugger, stop where it matters and read the real values; measure where the
+            time goes; say which lines the tests never run.
+          </p>
+          <p>The plugin has two parts.</p>
+          <ul>
+            <li>
+              <strong>An MCP server</strong>, <code>DelphiDebuggerMcp.exe</code>: 81 tools over a
+              debugger written in Delphi on the Windows Debug API. It debugs 32-bit and 64-bit
+              programs, single executables and applications made of runtime packages, and reads
+              Delphi&rsquo;s own debug information (TD32, <code>.map</code>, <code>.rsm</code>,
+              JCL).
+            </li>
+            <li>
+              <strong>Three skills</strong> that tell Claude how to use it, so you do not have to:
+              <code>delphi-debug</code> (from a <code>.dproj</code> to a build, a breakpoint and the
+              real values), <code>delphi-performance</code> (where a program spends its time) and
+              <code>delphi-coverage</code> (which lines the tests run).
+            </li>
+          </ul>
+          <p>
+            Neither the Embarcadero IDE nor VS Code has to be running, and no launch configuration
+            has to be written: a project is the path of its <code>.dproj</code>.
+          </p>
+        </section>
+
+        <section id="install">
+          <h2>Install</h2>
+          <p>In Claude Code, two commands:</p>
+          <pre><code>/plugin marketplace add csm101/claude-plugins
+/plugin install delphi-debugger-profiler@mca-software</code></pre>
+          <p>
+            The first adds the catalog <code>mca-software</code>, the second installs the plugin
+            from it. From a terminal the same is
+            <code>claude plugin marketplace add csm101/claude-plugins</code> and
+            <code>claude plugin install delphi-debugger-profiler@mca-software</code>. Start a new
+            session, and ask in your own words.
+          </p>
+          <div class="doc-note">
+            <strong>Already using the Delphi Debugger extension for VS Code?</strong> Then there is
+            nothing to install: the
+            <a href="../delphi-debugger/index.html">extension</a> installs this plugin by itself when
+            the <code>claude</code> CLI is on the machine, and updates it whenever the extension is
+            updated. The plugin is the same either way.
+          </div>
+        </section>
+
+        <section id="ask">
+          <h2>What to ask</h2>
+          <p>
+            You describe the problem; the skills pick the tools. Some requests that work as written,
+            with what Claude does for each.
+          </p>
+
+          <h3>A wrong result</h3>
+          <blockquote class="doc-note">
+            &ldquo;Debug <code>Invoice.dproj</code>: the total of an invoice with a discounted line
+            comes out too low.&rdquo;
+          </blockquote>
+          <p>
+            Claude reads the project, builds it, sets a breakpoint where the total is computed, runs
+            to it and reads the operands. On the small project this prompt was tried on, the stop
+            showed a discount computed with an integer <code>div</code> that rounded the line to
+            zero &mdash; a fact read from the running program, not a guess from the source.
+          </p>
+
+          <h3>An exception, or a crash</h3>
+          <blockquote class="doc-note">
+            &ldquo;Run the program and stop where the access violation is raised. Whose pointer is
+            nil, and who was supposed to set it?&rdquo;
+          </blockquote>
+          <p>
+            The program runs until the exception; Claude reads the stack, the locals of the frames
+            that matter and, when the question is &ldquo;who wrote this field&rdquo;, sets a hardware
+            data breakpoint and runs again.
+          </p>
+
+          <h3>A program that is already running</h3>
+          <blockquote class="doc-note">
+            &ldquo;Attach to <code>MyServer.exe</code>, record every exception it raises while I
+            reproduce the problem, and do not stop it.&rdquo;
+          </blockquote>
+          <p>
+            An attach, a rule that logs each raise with its stack instead of stopping, and a detach
+            at the end that leaves the process alive.
+          </p>
+
+          <h3>Something slow</h3>
+          <blockquote class="doc-note">
+            &ldquo;The import takes a minute on a big file. Find out where the time goes before
+            changing anything.&rdquo;
+          </blockquote>
+          <p>
+            The sampling profiler runs the program as it is and reports the routines, the callers
+            and the source lines the time went to, telling time spent working from time spent
+            waiting. In the trial project it was a linear search repeated for every row, with 69% of
+            the samples. For calls and time per routine, or per line, there is a timing mode.
+          </p>
+
+          <h3>Before and after an optimization</h3>
+          <blockquote class="doc-note">
+            &ldquo;Profile the report again and compare with the run before the change.&rdquo;
+          </blockquote>
+          <p>
+            Results are stored per session and stay readable after the program has ended, so two
+            runs are compared by their numbers rather than by impression.
+          </p>
+
+          <h3>Untested code</h3>
+          <blockquote class="doc-note">
+            &ldquo;Run the test project and tell me which routines of <code>Pricing.pas</code> no
+            test executes.&rdquo;
+          </blockquote>
+          <p>
+            Line coverage of the test run, per unit and per routine, down to the line ranges that
+            did not run. Several test programs can add up to one result, and the built binaries of
+            the project under test can be given as the reference, so that code no test even links
+            counts as not run.
+          </p>
+        </section>
+
+        <section id="project">
+          <h2>From a project to a session</h2>
+          <p>What happens behind those requests, and the tool for each step:</p>
+          <ol>
+            <li>
+              <code>describe_project</code> reads the <code>.dproj</code> as MSBuild evaluates it,
+              without compiling: what it builds and where, for which platforms, with which Delphi,
+              and which debug options the configuration lacks.
+            </li>
+            <li>
+              <code>configure_debug_build</code> writes the missing options into the project, once,
+              after showing them: the project file is yours and usually shared.
+            </li>
+            <li>
+              <code>build_project</code> compiles with MSBuild and the right Delphi version, in the
+              background, and returns the errors with file and line.
+            </li>
+            <li>
+              <code>launch_project</code> starts the program and stops at its entry point &mdash; or
+              the host application, for a package &mdash; and <code>profile_run</code> runs it to the
+              end under a measurement.
+            </li>
+            <li>
+              Breakpoints, stepping, locals, the call stack, expression evaluation with real method
+              calls; or the hotspots, the call tree and the annotated source of a measurement.
+            </li>
+          </ol>
+          <p>
+            When several Delphi versions are installed and nothing says which one compiles a
+            project, Claude asks once and the answer goes into a small
+            <code>.delphi-debugger.json</code> beside the project, so nobody is asked again.
+            The full list is in the <a href="../delphi-debugger/mcp/tool-reference.html">tool reference</a>.
+          </p>
+        </section>
+
+        <section id="update">
+          <h2>Updating</h2>
+          <p>A new version of the plugin comes out with each version of the debugger.</p>
+          <ul>
+            <li>
+              <strong>By hand</strong>, from a terminal:
+              <pre><code>claude plugin marketplace update mca-software
+claude plugin update delphi-debugger-profiler@mca-software</code></pre>
+              or in Claude Code: <code>/plugin</code>, tab <strong>Installed</strong>, the plugin,
+              <strong>Update now</strong>. A new session, or <code>/reload-plugins</code>, loads it.
+            </li>
+            <li>
+              <strong>Automatically.</strong> Claude Code updates on its own only the plugins of
+              the catalogs where auto-update is on, and for a catalog you added yourself it is off.
+              Turn it on once: <code>/plugin</code>, tab <strong>Marketplaces</strong>,
+              <code>mca-software</code>, enable auto-update. From then on Claude Code looks for a
+              new version shortly after a session starts and installs it.
+            </li>
+            <li>
+              <strong>With the VS Code extension</strong> there is nothing to do: the extension
+              updates the plugin when it is updated itself.
+            </li>
+          </ul>
+        </section>
+
+        <section id="permissions">
+          <h2>Tool names and permissions</h2>
+          <p>
+            The tools of a plugin&rsquo;s server carry the plugin&rsquo;s name:
+            <code>mcp__plugin_delphi-debugger-profiler_delphi-debugger__launch_project</code>, and so
+            on. To allow all of them in a project, in its <code>.claude/settings.json</code>:
+          </p>
+          <pre><code>{
+  "permissions": {
+    "allow": ["mcp__plugin_delphi-debugger-profiler_delphi-debugger__*"]
+  }
+}</code></pre>
+          <p>
+            A project of your own that has its own instructions about debugging &mdash; a skill, a
+            section of <code>CLAUDE.md</code> &mdash; keeps the last word: the plugin&rsquo;s skills
+            say so, and act as the general mechanics underneath.
+          </p>
+        </section>
+
+        <section id="source">
+          <h2>Source and manual</h2>
+          <p>
+            This is not a separate product with a separate code base. The server in the plugin is
+            the MCP front end of the
+            <a href="../delphi-debugger/index.html">Delphi Debugger for VS Code and AI Agents</a>:
+            the debugger you drive from VS Code and the one Claude drives are the same engine,
+            <code>DebuggerCore</code>, with two thin front ends. The plugin&rsquo;s
+            <a href="https://github.com/csm101/delphi-debugger-profiler-for-claude" target="_blank" rel="noopener">repository</a>
+            holds only the built plugin; the source, the issues and the releases are in
+            <a href="https://github.com/csm101/delphi-visual-studio-code-debugger" target="_blank" rel="noopener">csm101/delphi-visual-studio-code-debugger</a>.
+          </p>
+          <ul>
+            <li><a href="../delphi-debugger/mcp/index.html">MCP and AI agents</a> &mdash; how a session goes, and where it differs from VS Code.</li>
+            <li><a href="../delphi-debugger/mcp/tool-reference.html">Tool reference</a> &mdash; all 81 tools, by group.</li>
+            <li><a href="../delphi-debugger/mcp/example-prompts.html">Example prompts</a> &mdash; more things to type, with the tools each one triggers.</li>
+            <li><a href="../delphi-debugger/architecture/index.html">Architecture</a> &mdash; for anyone reading or extending the source.</li>
+          </ul>
+        </section>
+
+        <section id="limits">
+          <h2>Requirements and limits</h2>
+          <ul>
+            <li>
+              <strong>Windows</strong>, with Claude Code and <code>git</code> (Claude Code fetches
+              plugins with it).
+            </li>
+            <li>
+              <strong>A Delphi that compiles from the command line</strong>, for building. The
+              Community Edition does not: build in the IDE, and everything else works. Delphi 12
+              Athens is the supported minimum for the program being debugged; older compilers are
+              not verified.
+            </li>
+            <li>
+              <strong>Debug information.</strong> A debugger shows what the compiler emitted: the
+              program, and every package to step into, needs to be built without optimization and
+              with full debug information. <code>configure_debug_build</code> sets that up.
+            </li>
+            <li>
+              Coverage is <strong>line</strong> coverage, not branch coverage: a covered line ran,
+              which does not say that a test checked its result.
+            </li>
+            <li>
+              Timing per routine loads a small runtime DLL into the measured program; sampling and
+              coverage do not.
+            </li>
+            <li>
+              Over MCP there is no Set Next Statement and no writing a variable by name; both exist
+              in the VS Code debugger.
+            </li>
+          </ul>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <a href="../../index.html" class="footer-logo">
+        <img src="../../assets/logo-mca-software.png" alt="MCA Software">
+      </a>
+      <div class="footer-links">
+        <a href="../../index.html#projects">Projects</a>
+        <a href="../../index.html#contributions">Contributions</a>
+        <a href="https://github.com/csm101/delphi-debugger-profiler-for-claude" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../contact.html">Contact</a>
+        <a href="../../privacy.html">Privacy Policy</a>
+      </div>
+      <p class="footer-copy">© 2026 MCA Software S.a.s. di Sirna Carlo &amp; C.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

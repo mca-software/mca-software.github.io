@@ -57,7 +57,7 @@
         <h1>MCP tool reference</h1>
 
         <p>
-          Every tool the server exposes, grouped by what you would be doing when you reach for it.
+          All 81 tools the server exposes, grouped by what you would be doing when you reach for it.
           Most take no arguments beyond the obvious ones; where a tool <em>refuses</em> something,
           that refusal is noted, because it is usually the interesting part.
         </p>
@@ -65,8 +65,54 @@
           Nearly everything below requires the session to be <strong>stopped</strong>.
           <code>get_loaded_modules</code>, <code>get_source_files</code>,
           <code>get_debug_session_status</code> and the two output tools also work while the
-          debuggee is running.
+          debuggee is running. The <a href="#projects">project tools</a> and the tools that read
+          stored <a href="#results">coverage and profiling results</a> need no debug session at all.
         </div>
+
+        <section id="projects">
+          <h2>Delphi projects</h2>
+          <p>
+            A project is the path of its <code>.dproj</code>. Neither VS Code nor a launch
+            configuration is needed: MSBuild evaluates the project, in about 0.2 s and without
+            compiling anything. The common arguments are <code>platform</code>
+            (<code>Win32</code> / <code>Win64</code>), <code>config</code> and <code>delphi</code>
+            (<code>"12"</code>, <code>"Delphi 11"</code>, <code>"23.0"</code>); without them the
+            project&rsquo;s own defaults apply, and a platform or configuration the project does not
+            have is refused with the list of those it has.
+          </p>
+          <div class="doc-scroll">
+            <table class="doc-table">
+              <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Tool"><code>describe_project</code></td>
+                  <td data-label="What it does">Read a <code>.dproj</code> without compiling: kind, platforms and configurations, the output file and whether it exists, host application, run arguments, the Delphi version that compiles it and why, the debug options its configuration lacks, and the VS Code launch configurations that concern it. With a directory instead: the projects under it and the installed Delphi versions.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>configure_debug_build</code></td>
+                  <td data-label="What it does">Write the options the debugger needs &mdash; line numbers, local symbols, detailed <code>.map</code>, TD32 types, <code>.rsm</code>, no optimization, compiler options passed in a file &mdash; into <strong>one</strong> build configuration of the <code>.dproj</code>, so every later build has them, the IDE&rsquo;s included. Only the missing ones are touched, and without <code>apply: true</code> the changes are only listed: the project file is shared, so they are shown first. One build with <code>rebuild: true</code> is needed afterwards.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>build_project</code></td>
+                  <td data-label="What it does">Compile a <code>.dproj</code> or <code>.groupproj</code> with MSBuild and the right Delphi version. Compiles what changed (Make) unless <code>rebuild</code>. Runs in the background and answers when the build ends or after <code>waitSeconds</code>: <code>succeeded</code>, <code>failed</code> (errors with file, line and code) or <code>running</code>. Nothing is forced on the project: no defines, no debug options. Refused when it is not certain which Delphi compiles the project.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>build_wait</code></td>
+                  <td data-label="What it does">Wait again for the build <code>build_project</code> started; <code>cancel: true</code> ends it, the compiler included.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>Which Delphi.</strong> In this order: <code>delphi</code> in the call; a
+            <code>.delphi-debugger.json</code> beside the project or in a directory above it; the
+            only one installed; the compiler that made the program already built; the project file.
+            When that does not decide, the choice is reported as uncertain: good enough to read and
+            launch, while <code>build_project</code> refuses and asks. The file belongs in the
+            repository, so the question is answered once for everybody:
+          </p>
+          <pre><code>{ "delphi": "12", "projects": { "*D28.dproj": "11" } }</code></pre>
+        </section>
 
         <section id="session">
           <h2>Session and process</h2>
@@ -80,11 +126,11 @@
                 </tr>
                 <tr>
                   <td data-label="Tool"><code>launch_project</code></td>
-                  <td data-label="What it does">Launch a project known to <a href="../getting-started/index.html#ddk">delphi-devkit</a> (DDK), named by <code>project</code>: a DDK project id, a project name, or a <code>.dproj</code>/<code>.dpr</code>/<code>.dpk</code> path. DDK supplies the executable (for a package or DLL project, its Host Application), the <code>.map</code>/<code>.rsm</code>, the source root and search paths, the project&rsquo;s own <code>.bpl</code>/<code>.dll</code> with their symbols, and the run arguments — no <code>launch.json</code> needed. The preferred way in when DDK is installed. Optional <code>args</code> overrides the run parameters DDK reports. Stops at entry. The reply carries DDK&rsquo;s warnings (missing or stale <code>.map</code>/<code>.rsm</code>, a package not built); DDK&rsquo;s errors — an ambiguous reference with its candidates, an unknown project, <code>ddk.exe</code> not found — come back verbatim.</td>
+                  <td data-label="What it does">Launch a Delphi project, named by <code>project</code>: the path of its <code>.dproj</code>, or a <a href="../getting-started/index.html#ddk">delphi-devkit</a> (DDK) project id or name. The project supplies the executable (for a package or DLL project, its host application), the <code>.map</code>/<code>.rsm</code>, the source root and search paths, and the run arguments &mdash; no <code>launch.json</code> needed. The preferred way in. <code>platform</code>, <code>config</code>, <code>args</code>, <code>cwd</code> and <code>hostApplication</code> win over what the project says. A path with nothing forced is described by DDK when DDK is installed, as in VS Code, and by the <code>.dproj</code> itself otherwise; the reply says which (<code>describedBy</code>). Stops at entry. Warnings (a missing <code>.map</code>/<code>.rsm</code>, a package not built) come with the reply; errors &mdash; an ambiguous reference with its candidates, an unknown project &mdash; come back verbatim.</td>
                 </tr>
                 <tr>
                   <td data-label="Tool"><code>attach_to_project</code></td>
-                  <td data-label="What it does">Attach to the running executable of a DDK project — the program, or the Host Application of a package or DLL project — with symbols, sources and modules supplied as for <code>launch_project</code>. One running instance is attached to directly; several fail with the candidate list unless <code>processId</code> names one. Detaching leaves the process running unless <code>killOnDetach</code> is set.</td>
+                  <td data-label="What it does">Attach to the running executable of a project &mdash; the program, or the host application of a package or DLL project &mdash; with symbols, sources and modules supplied as for <code>launch_project</code>. One running instance is attached to directly; several fail with the candidate list unless <code>processId</code> names one. Detaching leaves the process running unless <code>killOnDetach</code> is set.</td>
                 </tr>
                 <tr>
                   <td data-label="Tool"><code>launch_debuggee</code></td>
@@ -285,16 +331,28 @@
                   <td data-label="Tool"><code>get_exception_details</code></td>
                   <td data-label="What it does">When stopped on an exception: its class, message, description and stack.</td>
                 </tr>
+                <tr>
+                  <td data-label="Tool"><code>set_exception_rules</code></td>
+                  <td data-label="What it does">Replace the per-exception rules of the live session: an ordered list, first match wins, each rule matching a class, a message, a unit or a line and choosing to break, ignore, <code>log</code> or <code>logStack</code>. Passed inline (<code>rules</code>) or as a file (<code>rulesFile</code>). <code>[{"classIs": "Exception", "action": "logStack"}]</code> keeps the program running while every Delphi raise is recorded.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>get_exception_rules</code></td>
+                  <td data-label="What it does">The rules of this session in evaluation order. No other rules apply.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>get_exception_log</code></td>
+                  <td data-label="What it does">The exceptions a <code>log</code> or <code>logStack</code> rule recorded since the previous call, oldest first, as data: class, message, thread, raise site and, for <code>logStack</code>, the frames of the raising thread.</td>
+                </tr>
               </tbody>
             </table>
           </div>
           <p>
-            Over MCP the filters are the whole story. The per-exception rule engine belongs to the
-            VS Code debugger: its rules live in the project&rsquo;s
-            <code>&lt;Project&gt;.ExceptionSettings.json</code> /
-            <code>.ExceptionSettings.local.json</code> files and in the machine-wide
-            <code>%USERPROFILE%\.DelphiWinDebugger\exceptionRules.json</code> — never in
-            <code>launch.json</code> — and an MCP session does not load them. See
+            The rules belong to the session: the launch and attach tools take them as
+            <code>exceptionRules</code> or <code>exceptionRulesFile</code>, and
+            <code>set_exception_rules</code> replaces them later. An MCP session never loads the
+            rule files of the VS Code debugger by itself &mdash; the project&rsquo;s
+            <code>&lt;Project&gt;.ExceptionSettings.json</code> or the machine-wide one &mdash; but
+            any of them can be passed as <code>rulesFile</code>, since the format is the same. See
             <a href="../vscode-tutorial/04-exception-handling.html#rules">Exception handling</a>.
           </p>
         </section>
@@ -461,6 +519,166 @@
             If the Zydis DLL is missing or the wrong version, <code>disassemble</code> returns
             <code>available:false</code> with a reason and no instructions. That is the ordinary
             answer on a machine without it, not a failure.
+          </div>
+        </section>
+
+        <section id="collecting">
+          <h2>Coverage and profiling: collecting</h2>
+          <p>
+            One mechanism, three kinds of measurement, chosen by <code>mode</code>:
+            <strong>coverage</strong> (which source lines ran, and how often),
+            <strong>sampling</strong> (where the threads spend their time, at no cost to the
+            program&rsquo;s code) and <strong>timing</strong> (calls and time per routine, or per line
+            with <code>level: "line"</code>; it loads a small runtime DLL into the program). One
+            collection at a time, and the debugger stays usable while it runs. The scope defaults to
+            the source files under the session&rsquo;s source root; <code>include</code> and
+            <code>exclude</code> narrow it by unit, file, class, routine or module.
+          </p>
+          <div class="doc-scroll">
+            <table class="doc-table">
+              <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Tool"><code>profile_run</code></td>
+                  <td data-label="What it does">Launch a program with a collection and let it run to its end: no stop at entry, no stop on exceptions unless asked. Takes a <code>program</code>, a <code>project</code> or a launch configuration. Answers within <code>waitSeconds</code>: <code>ended</code> with the totals, <code>running</code>, or <code>stopped</code> when the program hit a stop. <code>appendTo</code> adds the run to an existing session, so several test programs make one result.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_wait</code></td>
+                  <td data-label="What it does">Wait again for a running collection: answers when it ends, when the program stops, or after <code>waitSeconds</code>.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_start</code></td>
+                  <td data-label="What it does">Start a collection on the live debug session, from now on. To measure from the first instruction, pass <code>profile</code> to the launch tool instead, or use <code>profile_run</code>. Timing starts only while the program is stopped.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_stop</code></td>
+                  <td data-label="What it does">Stop the collection: its probes are removed and its results written; the program keeps running under the debugger. A collection also ends by itself when the program exits.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_pause</code></td>
+                  <td data-label="What it does">Stop recording without ending the collection.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_resume</code></td>
+                  <td data-label="What it does">Record again after <code>profile_pause</code> or a start with <code>startPaused</code>.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_clear</code></td>
+                  <td data-label="What it does">Forget what this run recorded so far and measure from now on; earlier runs of the session stay.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_snapshot</code></td>
+                  <td data-label="What it does">Write what was recorded so far to the session&rsquo;s database. The query tools do this by themselves.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_status</code></td>
+                  <td data-label="What it does">The collection as data: state, session, scope, probes armed and hits per module; for sampling, the samples, the interval obtained and the sampler&rsquo;s own cost.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>coverage_reference</code></td>
+                  <td data-label="What it does">Read the built binaries of the project under test (or its <code>.dproj</code>) into a session as its reference: their lines become the total, so code no test program links counts as not run. Runs nothing and needs no debug session.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="results">
+          <h2>Coverage and profiling: reading the results</h2>
+          <p>
+            Results are kept in a SQLite database per session and stay readable after the program is
+            gone. Every tool below takes <code>sessionId</code> and defaults to the last session.
+            Coverage is <strong>line</strong> coverage, not branch coverage: hits are exact counts,
+            and <code>N+</code> (ran at least N times) marks the few lines no cheap counting probe
+            fits, unless the collection asked for <code>exactCounts</code>. Sampling counts are
+            samples; the <code>_cpu</code> columns count only the ticks in which the thread ran, so
+            time spent waiting is told apart from time spent working.
+          </p>
+          <div class="doc-scroll">
+            <table class="doc-table">
+              <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Tool"><code>profile_report</code></td>
+                  <td data-label="What it does">Overview of a session: totals, runs, the reference, modules, the least covered units or the hottest routines, the threads, and the path of its database.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>coverage_summary</code></td>
+                  <td data-label="What it does">Lines, covered lines and percentage per unit &mdash; or per module, file, class or routine. Its header says what the total is the total of.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>coverage_uncovered</code></td>
+                  <td data-label="What it does">The lines that did not run, routine by routine, as line ranges: what a test still has to reach. Narrowed by file, unit or routine.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>coverage_diff</code></td>
+                  <td data-label="What it does">The lines that ran in one session and not in the other, file by file: what a run added, or what a change lost.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_annotate_source</code></td>
+                  <td data-label="What it does">A source file with the session&rsquo;s figures beside each line: hit counts for coverage, samples for sampling, hits with self and total time for timing at line level.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_hotspots</code></td>
+                  <td data-label="What it does">Sampling: the routines with the most samples &mdash; inclusive (on the stack) and exclusive (on top), with their CPU-only variants.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_flat</code></td>
+                  <td data-label="What it does">Sampling: every routine with CPU samples, by inclusive CPU samples.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_tree</code></td>
+                  <td data-label="What it does">Sampling or timing: the call tree, one root per thread; <code>nodeId</code> expands a node.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_callers</code></td>
+                  <td data-label="What it does">Sampling: the routines that call one routine, with the samples of each edge.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_callees</code></td>
+                  <td data-label="What it does">Sampling: the routines one routine calls, with the samples of each edge.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_threads</code></td>
+                  <td data-label="What it does">Sampling: every thread sampled, with its samples, CPU samples and busiest routine.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_timings</code></td>
+                  <td data-label="What it does">Timing: per routine, the calls, total and self time, average, minimum and maximum per call, and the exits by exception.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="stored-sessions">
+          <h2>Stored sessions</h2>
+          <div class="doc-scroll">
+            <table class="doc-table">
+              <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Tool"><code>profile_sessions</code></td>
+                  <td data-label="What it does">The stored sessions, newest first, with state and line totals.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_rename_session</code></td>
+                  <td data-label="What it does">Give a stored session another name; its id stays.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_delete_session</code></td>
+                  <td data-label="What it does">Delete a stored session with its archives. Cannot be undone.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_archive</code></td>
+                  <td data-label="What it does">Keep a copy of a session&rsquo;s results as they are now, under a name &mdash; a baseline to compare a later run with.</td>
+                </tr>
+                <tr>
+                  <td data-label="Tool"><code>profile_archives</code></td>
+                  <td data-label="What it does">The archives of a session, with their database paths.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 

@@ -112,7 +112,7 @@
                 </tr>
                 <tr>
                   <td data-label="Component"><strong>MCP server</strong><br><code>DelphiDebuggerMcp.exe</code></td>
-                  <td data-label="What it does">The same engine exposed to an AI agent over the Model Context Protocol, as semantic tools, so the agent can run a program and read its real state. See <a href="mcp/index.html">MCP &amp; AI agents</a>.</td>
+                  <td data-label="What it does">The same engine exposed to an AI agent over the Model Context Protocol, as semantic tools, so the agent can run a program and read its real state, profile it and measure its line coverage. See <a href="mcp/index.html">MCP &amp; AI agents</a>; for Claude Code it comes as a <a href="../delphi-debugger-for-claude/index.html">plugin with its skills</a>, which the extension installs and keeps up to date.</td>
                 </tr>
               </tbody>
             </table>
@@ -183,6 +183,16 @@
               engine over MCP, so an agent sets a breakpoint and looks instead of inferring behaviour
               from the source.
             </li>
+            <li>
+              <strong><a href="mcp/tool-reference.html#collecting">Coverage and profiling</a></strong>
+              — over MCP: line coverage of a run or of a test suite, a sampling profiler, and timing
+              per routine or per line, with the results stored per session.
+            </li>
+            <li>
+              <strong><a href="mcp/tool-reference.html#projects">Straight from the project</a></strong>
+              — over MCP: the server reads a <code>.dproj</code>, compiles it with the right Delphi
+              and launches it, with no launch configuration.
+            </li>
           </ul>
         </section>
 
@@ -223,7 +233,8 @@
         <section id="manual">
           <h2>The manual</h2>
           <p>
-            Everything above is a summary. The documentation itself is in four sections.
+            Everything above is a summary. The documentation itself is in four sections, and the
+            Claude Code plugin has a page of its own.
           </p>
           <div class="product-grid">
             <div class="product-card">
@@ -245,6 +256,11 @@
               <div class="card-head"><h3>Architecture</h3></div>
               <p>How the engine, the two frontends and the symbol readers fit together, for anyone reading or extending the source.</p>
               <div class="card-links"><a href="architecture/index.html">Read &rarr;</a></div>
+            </div>
+            <div class="product-card">
+              <div class="card-head"><h3>Claude Code plugin</h3></div>
+              <p>Only want it in Claude Code? Two commands install the server and the skills that tell Claude how to debug, profile and measure coverage.</p>
+              <div class="card-links"><a href="../delphi-debugger-for-claude/index.html">Read &rarr;</a></div>
             </div>
           </div>
         </section>
