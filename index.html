@@ -249,7 +249,7 @@
               <a href="products/delphi-debugger/index.html">Documentation →</a>
               <a href="https://marketplace.visualstudio.com/items?itemName=mca-software.delphi-debugger" target="_blank" rel="noopener">Marketplace</a>
               <a href="https://github.com/csm101/delphi-visual-studio-code-debugger" target="_blank" rel="noopener">GitHub</a>
-              <span class="stars" data-stars-repo="csm101/delphi-visual-studio-code-debugger">★ 29</span>
+              <span class="stars" data-stars-repo="csm101/delphi-visual-studio-code-debugger">★ 56</span>
             </div>
           </div>
 
@@ -292,7 +292,7 @@
             </p>
             <div class="card-links">
               <a href="https://github.com/csm101/EditInVsCodeDelphiPlugin" target="_blank" rel="noopener">GitHub →</a>
-              <span class="stars" data-stars-repo="csm101/EditInVsCodeDelphiPlugin">★ 77</span>
+              <span class="stars" data-stars-repo="csm101/EditInVsCodeDelphiPlugin">★ 80</span>
             </div>
           </div>
 
@@ -311,7 +311,7 @@
             </p>
             <div class="card-links">
               <a href="https://github.com/csm101/DFMTextStabilizer" target="_blank" rel="noopener">GitHub →</a>
-              <span class="stars" data-stars-repo="csm101/DFMTextStabilizer">★ 5</span>
+              <span class="stars" data-stars-repo="csm101/DFMTextStabilizer">★ 7</span>
             </div>
           </div>
 
@@ -484,5 +484,22 @@
     </div>
   </footer>
 
+  <script>
+    // Live GitHub star counts; the number in the page is the fallback.
+    document.querySelectorAll("[data-stars-repo]").forEach(function (el) {
+      var repo = el.getAttribute("data-stars-repo"), key = "stars:" + repo;
+      function show(n) { el.textContent = el.textContent.replace(/\d+/, n); }
+      var cached = sessionStorage.getItem(key);
+      if (cached) { show(cached); return; }
+      fetch("https://api.github.com/repos/" + repo)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || typeof d.stargazers_count !== "number") return;
+          sessionStorage.setItem(key, d.stargazers_count);
+          show(d.stargazers_count);
+        })
+        .catch(function () {});
+    });
+  </script>
 </body>
 </html>

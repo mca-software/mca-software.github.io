@@ -51,7 +51,7 @@
         <span class="tag tag-free">Free &amp; open source</span>
         <span class="tag">Debug Adapter Protocol</span>
         <span class="tag">MCP server included</span>
-        <span class="tag" data-stars-repo="csm101/delphi-visual-studio-code-debugger">★ 29 on GitHub</span>
+        <span class="tag" data-stars-repo="csm101/delphi-visual-studio-code-debugger">★ 56 on GitHub</span>
       </div>
       <div class="hero-cta">
         <a href="https://marketplace.visualstudio.com/items?itemName=mca-software.delphi-debugger"
@@ -286,5 +286,22 @@
     </div>
   </footer>
 
+  <script>
+    // Live GitHub star counts; the number in the page is the fallback.
+    document.querySelectorAll("[data-stars-repo]").forEach(function (el) {
+      var repo = el.getAttribute("data-stars-repo"), key = "stars:" + repo;
+      function show(n) { el.textContent = el.textContent.replace(/\d+/, n); }
+      var cached = sessionStorage.getItem(key);
+      if (cached) { show(cached); return; }
+      fetch("https://api.github.com/repos/" + repo)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || typeof d.stargazers_count !== "number") return;
+          sessionStorage.setItem(key, d.stargazers_count);
+          show(d.stargazers_count);
+        })
+        .catch(function () {});
+    });
+  </script>
 </body>
 </html>
